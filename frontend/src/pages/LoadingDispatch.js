@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useAuth } from "@/context/AuthContext";
 import axios from "axios";
+import { QrReader } from "react-qr-reader";
 import {
   Truck,
   Search,
@@ -11,6 +12,8 @@ import {
   Loader2,
   X,
   Package,
+  Camera,
+  CameraOff,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -21,13 +24,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { toast } from "sonner";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
@@ -37,6 +33,7 @@ const LoadingDispatch = () => {
   const searchInputRef = useRef(null);
 
   const [scanMode, setScanMode] = useState(false);
+  const [cameraActive, setCameraActive] = useState(false);
   const [searchValue, setSearchValue] = useState("");
   const [isSearching, setIsSearching] = useState(false);
   const [foundSlab, setFoundSlab] = useState(null);
@@ -60,7 +57,7 @@ const LoadingDispatch = () => {
   }, []);
 
   useEffect(() => {
-    if (scanMode && searchInputRef.current) {
+    if (!scanMode && searchInputRef.current) {
       searchInputRef.current.focus();
     }
   }, [scanMode]);
@@ -78,19 +75,30 @@ const LoadingDispatch = () => {
     }
   };
 
-  const handleSearch = async (e) => {
-    e?.preventDefault();
-    if (!searchValue.trim()) {
-      toast.error("Please enter a Slab ID");
-      return;
+  const handleQRScan = (result) => {
+    if (result?.text) {
+      const scannedId = result.text.trim().toUpperCase();
+      setSearchValue(scannedId);
+      setCameraActive(false);
+      toast.success(`Scanned: ${scannedId}`);
+      // Auto-search after scan
+      handleSearchWithId(scannedId);
     }
+  };
+
+  const handleQRError = (error) => {
+    console.error("QR Scan error:", error);
+  };
+
+  const handleSearchWithId = async (slabId) => {
+    if (!slabId.trim()) return;
 
     setIsSearching(true);
     setSearchError("");
     setFoundSlab(null);
 
     try {
-      const response = await axios.get(`${API}/slabs/${searchValue.trim()}`, {
+      const response = await axios.get(`${API}/slabs/${slabId.trim()}`, {
         headers: getAuthHeaders(),
       });
       
@@ -116,6 +124,15 @@ const LoadingDispatch = () => {
     } finally {
       setIsSearching(false);
     }
+  };
+
+  const handleSearch = async (e) => {
+    e?.preventDefault();
+    if (!searchValue.trim()) {
+      toast.error("Please enter a Slab ID");
+      return;
+    }
+    handleSearchWithId(searchValue.trim());
   };
 
   const handleKeyPress = (e) => {
@@ -184,12 +201,19 @@ const LoadingDispatch = () => {
     }
   };
 
+  const toggleCamera = () => {
+    setCameraActive(!cameraActive);
+    if (!cameraActive) {
+      setScanMode(true);
+    }
+  };
+
   return (
     <div className="container-industrial">
       {/* Scan Mode Indicator */}
-      {scanMode && (
+      {scanMode && cameraActive && (
         <div className="scan-mode-active">
-          SCAN MODE ACTIVE - Ready to scan QR codes
+          CAMERA ACTIVE - Point at QR Code
         </div>
       )}
 
@@ -199,7 +223,7 @@ const LoadingDispatch = () => {
           LOADING / DISPATCH
         </h1>
         <p className="text-slate-600 text-lg mt-2">
-          Scan or enter Slab ID to record dispatch
+          Scan QR or enter Slab ID to record dispatch
         </p>
       </div>
 
@@ -213,20 +237,20 @@ const LoadingDispatch = () => {
           {/* Mode Toggle */}
           <div className="flex gap-2 mb-6">
             <Button
-              onClick={() => setScanMode(true)}
-              variant={scanMode ? "default" : "outline"}
+              onClick={() => { setScanMode(true); toggleCamera(); }}
+              variant={scanMode && cameraActive ? "default" : "outline"}
               className={`flex-1 h-14 text-lg ${
-                scanMode
+                scanMode && cameraActive
                   ? "bg-amber-500 text-slate-900 hover:bg-amber-400"
                   : "border-2 border-slate-300"
               }`}
               data-testid="scan-mode-btn"
             >
-              <ScanLine className="mr-2 h-5 w-5" />
-              SCAN QR
+              {cameraActive ? <CameraOff className="mr-2 h-5 w-5" /> : <Camera className="mr-2 h-5 w-5" />}
+              {cameraActive ? "STOP CAMERA" : "SCAN QR"}
             </Button>
             <Button
-              onClick={() => setScanMode(false)}
+              onClick={() => { setScanMode(false); setCameraActive(false); }}
               variant={!scanMode ? "default" : "outline"}
               className={`flex-1 h-14 text-lg ${
                 !scanMode
@@ -240,6 +264,22 @@ const LoadingDispatch = () => {
             </Button>
           </div>
 
+          {/* QR Scanner */}
+          {cameraActive && (
+            <div className="mb-6 border-4 border-amber-500 rounded-sm overflow-hidden">
+              <QrReader
+                onResult={handleQRScan}
+                constraints={{ facingMode: "environment" }}
+                containerStyle={{ width: "100%" }}
+                videoStyle={{ width: "100%" }}
+                scanDelay={500}
+              />
+              <p className="text-center py-2 bg-amber-500 text-slate-900 font-bold text-sm">
+                Position QR code within the frame
+              </p>
+            </div>
+          )}
+
           {/* Search Input */}
           <div className="space-y-4">
             <div className="relative">
@@ -252,7 +292,7 @@ const LoadingDispatch = () => {
                 placeholder="Enter or Scan Slab ID"
                 className="h-16 pl-14 pr-14 text-xl font-mono tracking-widest border-2 border-slate-300 focus:border-slate-900 rounded-sm"
                 autoComplete="off"
-                autoFocus
+                autoFocus={!scanMode}
                 data-testid="slab-search-input"
               />
               {searchValue && (
@@ -365,8 +405,8 @@ const LoadingDispatch = () => {
                 data-testid="vehicle-input"
               />
               <datalist id="vehicles-list">
-                {vehicles.map((v) => (
-                  <option key={v} value={v} />
+                {vehicles.map((v, i) => (
+                  <option key={i} value={v} />
                 ))}
               </datalist>
             </div>
@@ -389,8 +429,8 @@ const LoadingDispatch = () => {
                 data-testid="party-input"
               />
               <datalist id="parties-list">
-                {parties.map((p) => (
-                  <option key={p} value={p} />
+                {parties.map((p, i) => (
+                  <option key={i} value={p} />
                 ))}
               </datalist>
             </div>
