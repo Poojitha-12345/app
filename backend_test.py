@@ -189,6 +189,76 @@ class GraniteDispatchTester:
         """Test user deletion (admin only)"""
         return self.run_test("Delete User", "DELETE", f"auth/users/{user_id}", 200)
 
+    def test_bulk_import_slabs(self):
+        """Test bulk import API with sample data"""
+        sample_slabs = [
+            {
+                "slab_id": f"BULK-TEST-{datetime.now().strftime('%H%M%S')}-001",
+                "length": 96.0,
+                "width": 48.0,
+                "thickness": 1.5,
+                "quality": "commercial",
+                "cutting_date": "2026-01-15",
+                "remarks": "Bulk test slab 1"
+            },
+            {
+                "slab_id": f"BULK-TEST-{datetime.now().strftime('%H%M%S')}-002", 
+                "length": 120.0,
+                "width": 60.0,
+                "thickness": 2.0,
+                "quality": "low_commercial",
+                "cutting_date": "2026-01-16",
+                "remarks": "Bulk test slab 2"
+            }
+        ]
+        
+        response = self.run_test("Bulk Import Slabs", "POST", "slabs/bulk-import", 200, {"slabs": sample_slabs})
+        
+        if response:
+            print(f"   Success: {response.get('success', 0)} | Failed: {response.get('failed', 0)}")
+            if response.get('errors'):
+                print(f"   Errors: {response['errors'][:3]}")  # Show first 3 errors
+        
+        return response
+
+    def test_inventory_analytics(self):
+        """Test inventory analytics API"""
+        response = self.run_test("Inventory Analytics", "GET", "analytics/inventory", 200)
+        
+        if response:
+            summary = response.get('summary', {})
+            print(f"   Total Slabs: {summary.get('total_slabs', 0)}")
+            print(f"   Available: {summary.get('available_slabs', 0)}")
+            print(f"   Dispatched: {summary.get('dispatched_slabs', 0)}")
+            print(f"   Total Sq.Ft: {summary.get('total_sqft', 0)}")
+            
+            # Validate response structure
+            required_keys = ['summary', 'quality_distribution', 'monthly_trend']
+            missing_keys = [key for key in required_keys if key not in response]
+            if missing_keys:
+                print(f"   ⚠️ Missing keys in response: {missing_keys}")
+        
+        return response
+
+    def test_dispatch_trend_analytics(self):
+        """Test dispatch trend analytics API"""
+        response = self.run_test("Dispatch Trend Analytics", "GET", "analytics/dispatch-trend?days=30", 200)
+        
+        if response:
+            print(f"   Total Dispatches: {response.get('total_dispatches', 0)}")
+            print(f"   Total Sq.Ft: {response.get('total_sqft', 0)}")
+            print(f"   Daily Trend Points: {len(response.get('daily_trend', []))}")
+            print(f"   Top Parties: {len(response.get('top_parties', []))}")
+            print(f"   Top Vehicles: {len(response.get('top_vehicles', []))}")
+            
+            # Validate response structure
+            required_keys = ['daily_trend', 'top_parties', 'top_vehicles', 'total_dispatches', 'total_sqft']
+            missing_keys = [key for key in required_keys if key not in response]
+            if missing_keys:
+                print(f"   ⚠️ Missing keys in response: {missing_keys}")
+        
+        return response
+
     def run_all_tests(self):
         """Run comprehensive test suite"""
         print("🚀 Starting Galaxy Granite Dispatch System API Tests")
