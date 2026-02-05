@@ -304,6 +304,15 @@ class GraniteDispatchTester:
         if created_user and hasattr(self, 'test_user_id'):
             self.test_delete_user(self.test_user_id)
         
+        # Test 9: NEW FEATURES - Analytics APIs
+        print("\n🆕 Testing New Analytics Features...")
+        self.test_inventory_analytics()
+        self.test_dispatch_trend_analytics()
+        
+        # Test 10: NEW FEATURES - Bulk Import
+        print("\n🆕 Testing New Bulk Import Feature...")
+        self.test_bulk_import_slabs()
+        
         # Print results
         print("\n" + "=" * 60)
         print(f"📊 Test Results: {self.tests_passed}/{self.tests_run} passed")
