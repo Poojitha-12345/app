@@ -12,6 +12,8 @@ import {
   LogOut,
   Menu,
   X,
+  Upload,
+  PieChart,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -23,13 +25,15 @@ import {
 
 const navItems = [
   { path: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { path: "/slab-registration", label: "Register Slab", icon: Package },
+  { path: "/slab-registration", label: "Register", icon: Package },
   { path: "/dispatch", label: "Dispatch", icon: Truck },
   { path: "/summary", label: "Summary", icon: BarChart3 },
+  { path: "/analytics", label: "Analytics", icon: PieChart },
   { path: "/reports", label: "Reports", icon: FileSpreadsheet },
   { path: "/archives", label: "Archives", icon: Archive },
 ];
 
+const supervisorItems = [{ path: "/bulk-import", label: "Bulk Import", icon: Upload }];
 const adminItems = [{ path: "/users", label: "Users", icon: Users }];
 
 const Layout = () => {
@@ -41,8 +45,13 @@ const Layout = () => {
     navigate("/login");
   };
 
-  const allNavItems =
-    user?.role === "admin" ? [...navItems, ...adminItems] : navItems;
+  let allNavItems = [...navItems];
+  if (user?.role === "supervisor" || user?.role === "admin") {
+    allNavItems = [...allNavItems, ...supervisorItems];
+  }
+  if (user?.role === "admin") {
+    allNavItems = [...allNavItems, ...adminItems];
+  }
 
   return (
     <div className="min-h-screen bg-slate-100">
