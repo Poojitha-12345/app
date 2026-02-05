@@ -580,6 +580,166 @@ async def get_vehicles(current_user: dict = Depends(get_current_user)):
     vehicles = await db.dispatches.distinct("vehicle_number")
     return vehicles
 
+# ==================== BULK IMPORT ROUTES ====================
+
+class BulkSlabItem(BaseModel):
+    slab_id: str
+    length: float
+    width: float
+    thickness: float
+    quality: str
+    cutting_date: str
+    remarks: Optional[str] = ""
+
+class BulkImportRequest(BaseModel):
+    slabs: List[BulkSlabItem]
+
+@api_router.post("/slabs/bulk-import")
+async def bulk_import_slabs(request: BulkImportRequest, current_user: dict = Depends(get_current_user)):
+    if current_user["role"] not in ["admin", "supervisor"]:
+        raise HTTPException(status_code=403, detail="Only admin/supervisor can bulk import")
+    
+    results = {"success": 0, "failed": 0, "errors": []}
+    
+    for slab in request.slabs:
+        try:
+            # Check if slab_id already exists
+            existing = await db.slabs.find_one({"slab_id": slab.slab_id})
+            if existing:
+                results["failed"] += 1
+                results["errors"].append({"slab_id": slab.slab_id, "error": "Already exists"})
+                continue
+            
+            area_sqft = (slab.length * slab.width) / 144
+            qr_code = generate_qr_code(slab.slab_id)
+            
+            slab_doc = {
+                "id": str(uuid.uuid4()),
+                "slab_id": slab.slab_id,
+                "length": slab.length,
+                "width": slab.width,
+                "thickness": slab.thickness,
+                "area_sqft": round(area_sqft, 2),
+                "quality": slab.quality,
+                "cutting_date": slab.cutting_date,
+                "remarks": slab.remarks or "",
+                "qr_code": qr_code,
+                "status": "available",
+                "created_at": datetime.now(timezone.utc).isoformat(),
+                "created_by": current_user["username"]
+            }
+            await db.slabs.insert_one(slab_doc)
+            results["success"] += 1
+        except Exception as e:
+            results["failed"] += 1
+            results["errors"].append({"slab_id": slab.slab_id, "error": str(e)})
+    
+    return results
+
+# ==================== INVENTORY ANALYTICS ROUTES ====================
+
+@api_router.get("/analytics/inventory")
+async def get_inventory_analytics(current_user: dict = Depends(get_current_user)):
+    # Get all slabs
+    all_slabs = await db.slabs.find({}, {"_id": 0}).to_list(100000)
+    
+    # Basic counts
+    total_slabs = len(all_slabs)
+    available_slabs = len([s for s in all_slabs if s["status"] == "available"])
+    dispatched_slabs = len([s for s in all_slabs if s["status"] == "dispatched"])
+    archived_slabs = len([s for s in all_slabs if s["status"] == "archived"])
+    
+    # Total area
+    total_sqft = sum(s["area_sqft"] for s in all_slabs)
+    available_sqft = sum(s["area_sqft"] for s in all_slabs if s["status"] == "available")
+    dispatched_sqft = sum(s["area_sqft"] for s in all_slabs if s["status"] == "dispatched")
+    
+    # Quality distribution
+    quality_dist = {
+        "commercial": {"count": 0, "sqft": 0},
+        "low_commercial": {"count": 0, "sqft": 0}
+    }
+    for s in all_slabs:
+        q = s.get("quality", "commercial")
+        if q in quality_dist:
+            quality_dist[q]["count"] += 1
+            quality_dist[q]["sqft"] += s["area_sqft"]
+    
+    # Monthly registration trend (last 6 months)
+    monthly_registrations = {}
+    for s in all_slabs:
+        month = s.get("cutting_date", s.get("created_at", ""))[:7]  # YYYY-MM
+        if month:
+            if month not in monthly_registrations:
+                monthly_registrations[month] = {"month": month, "count": 0, "sqft": 0}
+            monthly_registrations[month]["count"] += 1
+            monthly_registrations[month]["sqft"] += s["area_sqft"]
+    
+    return {
+        "summary": {
+            "total_slabs": total_slabs,
+            "available_slabs": available_slabs,
+            "dispatched_slabs": dispatched_slabs,
+            "archived_slabs": archived_slabs,
+            "total_sqft": round(total_sqft, 2),
+            "available_sqft": round(available_sqft, 2),
+            "dispatched_sqft": round(dispatched_sqft, 2)
+        },
+        "quality_distribution": quality_dist,
+        "monthly_trend": sorted(monthly_registrations.values(), key=lambda x: x["month"])[-6:]
+    }
+
+@api_router.get("/analytics/dispatch-trend")
+async def get_dispatch_trend(days: int = 30, current_user: dict = Depends(get_current_user)):
+    # Get dispatches for last N days
+    start_date = (datetime.now(timezone.utc) - timedelta(days=days)).strftime("%Y-%m-%d")
+    
+    dispatches = await db.dispatches.find({
+        "dispatch_date": {"$gte": start_date}
+    }, {"_id": 0}).to_list(100000)
+    
+    # Daily breakdown
+    daily_data = {}
+    for d in dispatches:
+        date = d["dispatch_date"]
+        if date not in daily_data:
+            daily_data[date] = {"date": date, "count": 0, "sqft": 0, "commercial": 0, "low_commercial": 0}
+        daily_data[date]["count"] += 1
+        daily_data[date]["sqft"] += d["slab_details"]["area_sqft"]
+        quality = d["slab_details"]["quality"]
+        if quality in ["commercial", "low_commercial"]:
+            daily_data[date][quality] += 1
+    
+    # Top parties
+    party_totals = {}
+    for d in dispatches:
+        party = d["party_name"]
+        if party not in party_totals:
+            party_totals[party] = {"party": party, "count": 0, "sqft": 0}
+        party_totals[party]["count"] += 1
+        party_totals[party]["sqft"] += d["slab_details"]["area_sqft"]
+    
+    top_parties = sorted(party_totals.values(), key=lambda x: x["sqft"], reverse=True)[:10]
+    
+    # Top vehicles
+    vehicle_totals = {}
+    for d in dispatches:
+        vehicle = d["vehicle_number"]
+        if vehicle not in vehicle_totals:
+            vehicle_totals[vehicle] = {"vehicle": vehicle, "count": 0, "sqft": 0}
+        vehicle_totals[vehicle]["count"] += 1
+        vehicle_totals[vehicle]["sqft"] += d["slab_details"]["area_sqft"]
+    
+    top_vehicles = sorted(vehicle_totals.values(), key=lambda x: x["sqft"], reverse=True)[:10]
+    
+    return {
+        "daily_trend": sorted(daily_data.values(), key=lambda x: x["date"]),
+        "top_parties": top_parties,
+        "top_vehicles": top_vehicles,
+        "total_dispatches": len(dispatches),
+        "total_sqft": round(sum(d["slab_details"]["area_sqft"] for d in dispatches), 2)
+    }
+
 # ==================== SEED ADMIN ====================
 
 @api_router.post("/seed/admin")
