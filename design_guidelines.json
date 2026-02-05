@@ -1,0 +1,127 @@
+{
+  "identity": {
+    "name": "Galaxy Granite Dispatch System",
+    "persona": "Industrial Brutalism meets Tactical Utility",
+    "vibe": "Rugged, High-Contrast, Efficient, Safety-First",
+    "principles": [
+      "Tactile over Pretty: Buttons must look pressable.",
+      "Readability is Safety: High contrast text always.",
+      "Speed is King: Minimal clicks, auto-focus inputs.",
+      "Data as Art: Slab IDs and metrics are the heroes."
+    ]
+  },
+  "typography": {
+    "font_family_heading": "Chivo, sans-serif",
+    "font_family_body": "Inter, sans-serif",
+    "font_family_mono": "JetBrains Mono, monospace",
+    "scaling": {
+      "h1": "text-4xl md:text-5xl font-black tracking-tight uppercase",
+      "h2": "text-3xl md:text-4xl font-bold tracking-tight",
+      "h3": "text-2xl font-bold",
+      "body": "text-base md:text-lg leading-relaxed",
+      "label": "text-sm font-bold uppercase tracking-wider text-muted-foreground",
+      "slab_id": "font-mono text-xl md:text-2xl font-bold tracking-widest"
+    }
+  },
+  "colors": {
+    "palette": {
+      "primary": {
+        "DEFAULT": "#0F172A",
+        "foreground": "#F8FAFC"
+      },
+      "secondary": {
+        "DEFAULT": "#F59E0B",
+        "foreground": "#0F172A"
+      },
+      "background": "#F1F5F9",
+      "surface": "#FFFFFF",
+      "success": "#16A34A",
+      "danger": "#DC2626",
+      "warning": "#F59E0B",
+      "muted": "#64748B",
+      "border": "#CBD5E1"
+    },
+    "usage": {
+      "commercial_quality": "bg-green-600 text-white",
+      "low_commercial_quality": "bg-red-600 text-white",
+      "action_button": "bg-slate-900 text-white hover:bg-slate-800 active:scale-95 transition-transform",
+      "secondary_button": "bg-white border-2 border-slate-200 text-slate-900 hover:bg-slate-50",
+      "slab_card": "bg-white border border-slate-200 shadow-sm hover:shadow-md transition-shadow"
+    }
+  },
+  "layout": {
+    "grid_system": "Mobile-first 1-column, expanding to 2/3/4 columns on larger screens.",
+    "spacing": {
+      "container_padding": "p-4 md:p-6 lg:p-8",
+      "section_gap": "gap-6 md:gap-8",
+      "item_gap": "gap-4"
+    },
+    "containers": {
+      "dashboard_card": "bg-white p-6 rounded-none border-l-4 border-slate-900 shadow-sm",
+      "input_group": "flex flex-col gap-2"
+    }
+  },
+  "components": {
+    "buttons": {
+      "primary": "h-14 px-8 text-lg font-bold uppercase tracking-wide rounded-sm shadow-sm active:translate-y-0.5 transition-all",
+      "icon": "h-12 w-12 rounded-sm"
+    },
+    "inputs": {
+      "default": "h-14 text-lg px-4 border-2 border-slate-300 focus:border-slate-900 rounded-sm bg-white",
+      "search": "h-14 pl-12 text-lg border-2 border-slate-300 rounded-sm"
+    },
+    "cards": {
+      "slab_item": "flex flex-col p-4 bg-white border border-slate-200 border-l-4 border-l-slate-500 rounded-sm"
+    },
+    "status_badge": "px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider"
+  },
+  "visual_enhancers": {
+    "borders": "2px solid #E2E8F0",
+    "shadows": "shadow-sm",
+    "radius": "rounded-sm (approx 2px - almost sharp)",
+    "textures": "Subtle noise texture on dashboard background to hide dust on screen."
+  },
+  "icons": {
+    "library": "lucide-react",
+    "style": "Stroke width 2px, size 24px for standard, 32px for major actions."
+  },
+  "media": {
+    "images": [
+      {
+        "category": "hero",
+        "url": "https://images.unsplash.com/photo-1564182843062-67664a64c9b8?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2Nzd8MHwxfHNlYXJjaHwzfHxpbmR1c3RyaWFsJTIwZm9ya2xpZnQlMjB0cnVja3xlbnwwfHx8fDE3NzAyODc0OTZ8MA&ixlib=rb-4.1.0&q=85",
+        "description": "Red forklift in industrial setting - use for Login/Hero background with overlay."
+      },
+      {
+        "category": "factory_texture",
+        "url": "https://images.unsplash.com/photo-1697281679290-ad7be1b10682?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1ODB8MHwxfHNlYXJjaHwyfHxncmFuaXRlJTIwc2xhYiUyMGZhY3Rvcnl8ZW58MHx8fHwxNzcwMjg3NDkxfDA&ixlib=rb-4.1.0&q=85",
+        "description": "Factory interior - use for subtle background textures or empty states."
+      }
+    ]
+  },
+  "accessibility": {
+    "contrast": "WCAG AAA compliant for all text.",
+    "touch_targets": "Minimum 48x48px for all interactive elements.",
+    "focus_states": "High visibility 3px ring offset-2 ring-slate-900."
+  },
+  "instructions_to_main_agent": [
+    "Use 'lucide-react' for all icons.",
+    "Use 'sonner' for toast notifications.",
+    "Use 'recharts' for the Daily Dispatch Summary charts.",
+    "Ensure all inputs have 'autocomplete=\"off\"' to prevent browser suggestions blocking the view.",
+    "Implement a 'High Contrast' toggle in settings if possible, but default to the defined high-contrast light theme.",
+    "Slab IDs (e.g., GG-26-A-045781) must ALWAYS be displayed in 'JetBrains Mono'.",
+    "For the 'Quality' selection, use large, distinct colored blocks (Green/Red) that act as radio buttons.",
+    "The 'Loading/Dispatch' page must have a 'Scan Mode' toggle that keeps the input field focused.",
+    "Use 'date-fns' for date formatting.",
+    "Add 'data-testid' to all interactive elements."
+  ],
+  "UNIVERSAL_GUIDELINES_FOR_MAIN_AGENT": [
+    "Do not use generic centered layouts. Use the 'Bento' grid or dense lists.",
+    "Avoid gradients for text or backgrounds. Stick to solid, high-contrast colors.",
+    "Use 2-3x more spacing than typical designs (p-6, p-8) to allow for 'fat finger' usage.",
+    "Every interaction needs micro-animations (active:scale-95).",
+    "Never use AI assistant emojis.",
+    "Prioritize using pre-existing components from src/components/ui."
+  ]
+}
