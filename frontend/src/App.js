@@ -11,6 +11,8 @@ import DailySummary from "@/pages/DailySummary";
 import Reports from "@/pages/Reports";
 import UserManagement from "@/pages/UserManagement";
 import Archives from "@/pages/Archives";
+import BulkImport from "@/pages/BulkImport";
+import InventoryDashboard from "@/pages/InventoryDashboard";
 import Layout from "@/components/Layout";
 
 const ProtectedRoute = ({ children, allowedRoles }) => {
@@ -55,8 +57,17 @@ function App() {
               <Route path="slab-registration" element={<SlabRegistration />} />
               <Route path="dispatch" element={<LoadingDispatch />} />
               <Route path="summary" element={<DailySummary />} />
+              <Route path="analytics" element={<InventoryDashboard />} />
               <Route path="reports" element={<Reports />} />
               <Route path="archives" element={<Archives />} />
+              <Route
+                path="bulk-import"
+                element={
+                  <ProtectedRoute allowedRoles={["admin", "supervisor"]}>
+                    <BulkImport />
+                  </ProtectedRoute>
+                }
+              />
               <Route
                 path="users"
                 element={
