@@ -160,7 +160,7 @@ def generate_qr_code(data: str) -> str:
 
 # ==================== AUTH ROUTES ====================
 
-@api_router.post("/auth/register", response_model=UserResponse)
+@api_router.post("/auth/register", response_model=UserResponse, status_code=201)
 async def register_user(user: UserCreate, current_user: dict = Depends(get_current_user)):
     # Only admin can create users
     if current_user["role"] != "admin":
@@ -238,7 +238,7 @@ async def delete_user(user_id: str, current_user: dict = Depends(get_current_use
 
 # ==================== SLAB ROUTES ====================
 
-@api_router.post("/slabs", response_model=SlabResponse)
+@api_router.post("/slabs", response_model=SlabResponse, status_code=201)
 async def create_slab(slab: SlabCreate, current_user: dict = Depends(get_current_user)):
     # Check if slab_id already exists
     existing = await db.slabs.find_one({"slab_id": slab.slab_id})
@@ -329,7 +329,7 @@ async def delete_slab(slab_id: str, current_user: dict = Depends(get_current_use
 
 # ==================== DISPATCH ROUTES ====================
 
-@api_router.post("/dispatch", response_model=DispatchResponse)
+@api_router.post("/dispatch", response_model=DispatchResponse, status_code=201)
 async def create_dispatch(dispatch: DispatchCreate, current_user: dict = Depends(get_current_user)):
     # Get slab details
     slab = await db.slabs.find_one({"slab_id": dispatch.slab_id}, {"_id": 0})
