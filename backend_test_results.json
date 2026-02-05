@@ -1,8 +1,8 @@
 {
-  "timestamp": "2026-02-05T10:46:14.642559",
-  "total_tests": 12,
-  "passed_tests": 10,
-  "success_rate": 83.33333333333334,
+  "timestamp": "2026-02-05T11:12:39.129761",
+  "total_tests": 20,
+  "passed_tests": 20,
+  "success_rate": 100.0,
   "results": [
     {
       "test": "Seed Admin",
@@ -26,11 +26,31 @@
     },
     {
       "test": "Create Slab",
-      "success": false,
-      "details": "Status: 200, Expected: 201, Response: {'id': '95efeee2-ca28-492c-a71d-9bb664a083c9', 'slab_id': 'GG-26-T-104614', 'length': 96.0, 'width': 48.0, 'thickness': 1.5, 'area_sqft': 32.0, 'quality': 'commercial', 'cutting_date': '2026-02-05', 'remarks': 'Test slab for automation', 'qr_code': 'iVBORw0KGgoAAAANSUhEUgAAATYAAAE2AQAAAADDx4MEAAABa0lEQVR4nO2aS27DMAxEH6sAWcY3yFHUq/Vm0VF6A2VZQMZ0ITnOb5FFK7s1uRAM6AGiIYw5JGzilRjfXsLAOeecc84555xbjEvWgjSMdWkxrCK/zXBIknQ6SJIKUgaiyt3G2t/j33Fj00I6FvQxUDWznvy2ysXP/bOWZDX5bY47fNlL3E+f69wNF1RLR7K9iBmIkh65pfLbGHc2M7MdVR9pgGqv3leS31a4ZqOuIlOlcRPurzpxF1tbkFSq1YWDVE2v+92+3EUf5eZmcqhFxPWxJHc2A4LgUCANQd6fd+YmVQDEHAQE6UQQMQfvz3tzV2ORqoo4FXUpB6/nvbkHf1WlMWnG9dGZu/5eAcxPtEri97EEN813W2ueaZPe3z7XubuYXS5cmpB5179XK+Dm/qMuvc517pFLtgMYjXQseP+xFDfNd6MKpKOk03k3l/fF89sI99RftZvJ7q+6c+b/JzrnnHPOOefcn+e+AZfiTF+C4ef+AAAAAElFTkSuQmCC', 'status': 'available', 'created_at': '2026-02-05T10:46:14.161099+00:00', 'created_by': 'admin'}"
+      "success": true,
+      "details": "Status: 201"
     },
     {
       "test": "Get All Slabs",
+      "success": true,
+      "details": "Status: 200"
+    },
+    {
+      "test": "Get Slab by ID",
+      "success": true,
+      "details": "Status: 200"
+    },
+    {
+      "test": "Dispatch Slab",
+      "success": true,
+      "details": "Status: 201"
+    },
+    {
+      "test": "Get Dispatches",
+      "success": true,
+      "details": "Status: 200"
+    },
+    {
+      "test": "Daily Summary",
       "success": true,
       "details": "Status: 200"
     },
@@ -61,8 +81,28 @@
     },
     {
       "test": "Create User",
-      "success": false,
-      "details": "Status: 200, Expected: 201, Response: {'id': '9fd735b0-b35a-46fd-bda4-d2e4ca7647ed', 'username': 'testuser_104614', 'full_name': 'Test User', 'role': 'operator', 'created_at': '2026-02-05T10:46:14.638837+00:00'}"
+      "success": true,
+      "details": "Status: 201"
+    },
+    {
+      "test": "Delete User",
+      "success": true,
+      "details": "Status: 200"
+    },
+    {
+      "test": "Inventory Analytics",
+      "success": true,
+      "details": "Status: 200"
+    },
+    {
+      "test": "Dispatch Trend Analytics",
+      "success": true,
+      "details": "Status: 200"
+    },
+    {
+      "test": "Bulk Import Slabs",
+      "success": true,
+      "details": "Status: 200"
     }
   ]
 }
