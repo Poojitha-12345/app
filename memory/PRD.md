@@ -43,8 +43,11 @@ Build a simple, fast, and reliable slab tracking and dispatch system for a large
 - ✅ `/api/auth/users` - List/delete users
 - ✅ `/api/slabs` - CRUD operations for slabs
 - ✅ `/api/slabs/count` - Get inventory stats
+- ✅ `/api/slabs/bulk-import` - Bulk CSV import (NEW)
 - ✅ `/api/dispatch` - Create and list dispatches
 - ✅ `/api/dispatch/summary` - Daily dispatch summary
+- ✅ `/api/analytics/inventory` - Inventory analytics (NEW)
+- ✅ `/api/analytics/dispatch-trend` - Dispatch trend analytics (NEW)
 - ✅ `/api/export/slabs` - Export slabs to CSV format
 - ✅ `/api/export/dispatches` - Export dispatches to CSV format
 - ✅ `/api/archive` - Monthly archive management
@@ -55,8 +58,10 @@ Build a simple, fast, and reliable slab tracking and dispatch system for a large
 - ✅ Login Page - Industrial themed with background image
 - ✅ Dashboard - Stats cards, quick actions, today's summary
 - ✅ Slab Registration - Auto-generate ID, dimensions, quality selection, QR code
-- ✅ Loading/Dispatch - Scan/Manual mode, search slab, record dispatch
+- ✅ Loading/Dispatch - **Camera QR scanning (NEW)**, manual mode, search slab, dispatch
 - ✅ Daily Summary - Quality breakup, vehicle-wise, party-wise stats
+- ✅ **Inventory Dashboard (NEW)** - Status/quality pie charts, dispatch trends, top parties/vehicles
+- ✅ **Bulk Import (NEW)** - CSV upload, validation, preview, batch import
 - ✅ Reports - Date range selection, CSV export
 - ✅ Archives - Create monthly archive, view/download
 - ✅ User Management - Create/delete users (admin only)
@@ -67,6 +72,9 @@ Build a simple, fast, and reliable slab tracking and dispatch system for a large
 - ✅ Large touch targets (48px minimum)
 - ✅ Quality color coding (Green/Red)
 - ✅ QR code generation with print functionality
+- ✅ **Camera-based QR scanning (NEW)**
+- ✅ **Bulk CSV import with validation (NEW)**
+- ✅ **Interactive charts and analytics (NEW)**
 - ✅ Auto-capture of dispatch date/time
 - ✅ Role-based access control
 - ✅ Toast notifications
