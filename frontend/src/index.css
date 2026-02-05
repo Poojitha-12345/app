@@ -95,7 +95,8 @@ code {
 
 /* Large Section Headings */
 .section-heading {
-    @apply text-3xl md:text-4xl font-bold tracking-tight font-heading;
+    @apply text-3xl md:text-4xl font-bold tracking-tight;
+    font-family: 'Chivo', sans-serif;
 }
 
 /* Mobile-first responsive container */
