@@ -1,34 +1,189 @@
-.App-logo {
-    height: 40vmin;
-    pointer-events: none;
-}
+/* Galaxy Granite Factory - Custom Styles */
 
-@media (prefers-reduced-motion: no-preference) {
-    .App-logo {
-        animation: App-logo-spin infinite 20s linear;
-    }
-}
-
-.App-header {
-    background-color: #0f0f10;
+.App {
     min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    font-size: calc(10px + 2vmin);
-    color: white;
 }
 
-.App-link {
-    color: #61dafb;
+/* Login Background */
+.login-bg {
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.95) 0%, rgba(30, 41, 59, 0.9) 100%),
+                url('https://images.unsplash.com/photo-1564182843062-67664a64c9b8?w=1920&q=80');
+    background-size: cover;
+    background-position: center;
 }
 
-@keyframes App-logo-spin {
+/* Navigation */
+.nav-industrial {
+    @apply bg-slate-900 text-white shadow-lg;
+}
+
+/* Dashboard Cards */
+.dashboard-stat-card {
+    @apply bg-white p-6 rounded-sm border-l-4 shadow-sm hover:shadow-md transition-shadow;
+}
+
+.dashboard-stat-card.primary {
+    @apply border-l-slate-900;
+}
+
+.dashboard-stat-card.success {
+    @apply border-l-green-600;
+}
+
+.dashboard-stat-card.danger {
+    @apply border-l-red-600;
+}
+
+.dashboard-stat-card.warning {
+    @apply border-l-amber-500;
+}
+
+/* Quick Action Buttons */
+.quick-action-btn {
+    @apply flex flex-col items-center justify-center p-6 bg-white border-2 border-slate-200 rounded-sm hover:border-slate-900 hover:shadow-md transition-all active:scale-95 min-h-[120px];
+}
+
+/* Form Sections */
+.form-section {
+    @apply bg-white p-6 rounded-sm shadow-sm space-y-6;
+}
+
+/* Table Styles */
+.table-industrial {
+    @apply w-full border-collapse;
+}
+
+.table-industrial th {
+    @apply bg-slate-900 text-white px-4 py-3 text-left font-bold uppercase tracking-wider text-sm;
+}
+
+.table-industrial td {
+    @apply px-4 py-3 border-b border-slate-200;
+}
+
+.table-industrial tr:hover td {
+    @apply bg-slate-50;
+}
+
+/* QR Code Display */
+.qr-code-container {
+    @apply bg-white p-4 rounded-sm border-2 border-slate-200 inline-block;
+}
+
+/* Summary Cards */
+.summary-card {
+    @apply bg-white p-6 rounded-sm shadow-sm;
+}
+
+.summary-value {
+    @apply text-4xl font-bold font-heading;
+}
+
+.summary-label {
+    @apply text-sm font-bold uppercase tracking-wider text-slate-500 mt-1;
+}
+
+/* Mobile Bottom Navigation */
+.mobile-nav {
+    @apply fixed bottom-0 left-0 right-0 bg-slate-900 text-white flex justify-around py-2 shadow-lg md:hidden z-50;
+}
+
+.mobile-nav-item {
+    @apply flex flex-col items-center justify-center p-2 min-w-[60px] active:bg-slate-800 rounded-sm transition-colors;
+}
+
+.mobile-nav-item.active {
+    @apply bg-amber-500 text-slate-900;
+}
+
+/* Loading Animation */
+.loading-spinner {
+    @apply animate-spin h-8 w-8 border-4 border-slate-300 border-t-slate-900 rounded-full;
+}
+
+/* Toast Customization */
+.toast-industrial {
+    @apply bg-slate-900 text-white border-l-4 border-amber-500;
+}
+
+/* Empty State */
+.empty-state {
+    @apply flex flex-col items-center justify-center py-12 text-slate-500;
+}
+
+/* Scan Mode Indicator */
+.scan-mode-active {
+    @apply fixed top-0 left-0 right-0 bg-amber-500 text-slate-900 text-center py-2 font-bold uppercase tracking-wider z-40;
+}
+
+/* Quality Selection Blocks */
+.quality-block {
+    @apply flex-1 p-6 rounded-sm border-4 cursor-pointer transition-all active:scale-95;
+}
+
+.quality-block.selected {
+    @apply ring-4 ring-offset-2;
+}
+
+.quality-block.commercial {
+    @apply bg-green-600 text-white border-green-700;
+}
+
+.quality-block.commercial.selected {
+    @apply ring-green-400;
+}
+
+.quality-block.low-commercial {
+    @apply bg-red-600 text-white border-red-700;
+}
+
+.quality-block.low-commercial.selected {
+    @apply ring-red-400;
+}
+
+/* Responsive Padding for Mobile Bottom Nav */
+.main-content {
+    @apply pb-20 md:pb-0;
+}
+
+/* Animation for new items */
+@keyframes slideIn {
     from {
-        transform: rotate(0deg);
+        opacity: 0;
+        transform: translateY(-10px);
     }
     to {
-        transform: rotate(360deg);
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.animate-slide-in {
+    animation: slideIn 0.3s ease-out;
+}
+
+/* Print Styles for QR Code */
+@media print {
+    .no-print {
+        display: none !important;
+    }
+    
+    .print-only {
+        display: block !important;
+    }
+    
+    .qr-print-page {
+        page-break-after: always;
+    }
+}
+
+/* Large Text for Factory Workers */
+@media (max-width: 768px) {
+    .mobile-large-text {
+        font-size: 1.125rem !important;
+    }
+    
+    .mobile-xl-text {
+        font-size: 1.25rem !important;
     }
 }
