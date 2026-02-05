@@ -14,25 +14,8 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  PieChart,
-  Pie,
-  Cell,
-} from "recharts";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
-
-const QUALITY_COLORS = {
-  commercial: "#16A34A",
-  low_commercial: "#DC2626",
-};
 
 const DailySummary = () => {
   const { getAuthHeaders } = useAuth();
@@ -67,21 +50,6 @@ const DailySummary = () => {
     setSelectedDate(format(current, "yyyy-MM-dd"));
   };
 
-  const qualityPieData = summary
-    ? [
-        {
-          name: "Commercial",
-          value: summary.quality_breakup?.commercial?.count || 0,
-          sqft: summary.quality_breakup?.commercial?.sqft || 0,
-        },
-        {
-          name: "Low Commercial",
-          value: summary.quality_breakup?.low_commercial?.count || 0,
-          sqft: summary.quality_breakup?.low_commercial?.sqft || 0,
-        },
-      ]
-    : [];
-
   if (isLoading) {
     return (
       <div className="min-h-[60vh] flex items-center justify-center">
@@ -89,6 +57,14 @@ const DailySummary = () => {
       </div>
     );
   }
+
+  const commercialCount = summary?.quality_breakup?.commercial?.count || 0;
+  const commercialSqft = summary?.quality_breakup?.commercial?.sqft || 0;
+  const lowCommercialCount = summary?.quality_breakup?.low_commercial?.count || 0;
+  const lowCommercialSqft = summary?.quality_breakup?.low_commercial?.sqft || 0;
+  const vehicleList = summary?.vehicle_wise || [];
+  const partyList = summary?.party_wise || [];
+  const exceptionList = summary?.exceptions || [];
 
   return (
     <div className="container-industrial">
@@ -159,12 +135,12 @@ const DailySummary = () => {
         </div>
         <div className="dashboard-stat-card success" data-testid="stat-vehicles-summary">
           <Truck className="h-8 w-8 text-green-400 mb-2" />
-          <p className="summary-value">{summary?.vehicle_wise?.length || 0}</p>
+          <p className="summary-value">{vehicleList.length}</p>
           <p className="summary-label">Vehicles</p>
         </div>
         <div className="dashboard-stat-card danger" data-testid="stat-parties-summary">
           <Users className="h-8 w-8 text-red-400 mb-2" />
-          <p className="summary-value">{summary?.party_wise?.length || 0}</p>
+          <p className="summary-value">{partyList.length}</p>
           <p className="summary-label">Parties</p>
         </div>
       </div>
@@ -173,50 +149,9 @@ const DailySummary = () => {
         <>
           {/* Quality Breakdown */}
           <div className="grid lg:grid-cols-2 gap-6 mb-6">
-            {/* Quality Pie Chart */}
-            <div className="bg-white p-6 rounded-sm shadow-sm">
-              <h3 className="text-xl font-bold text-slate-900 mb-4">
-                QUALITY BREAKDOWN
-              </h3>
-              <div className="h-[250px]">
-                <ResponsiveContainer width="100%" height="100%">
-                  <PieChart>
-                    <Pie
-                      data={qualityPieData}
-                      cx="50%"
-                      cy="50%"
-                      innerRadius={60}
-                      outerRadius={100}
-                      paddingAngle={5}
-                      dataKey="value"
-                      label={({ name, value }) => `${name}: ${value}`}
-                    >
-                      <Cell fill={QUALITY_COLORS.commercial} />
-                      <Cell fill={QUALITY_COLORS.low_commercial} />
-                    </Pie>
-                    <Tooltip
-                      formatter={(value, name, props) => [
-                        `${value} slabs (${props.payload.sqft.toFixed(1)} sq.ft)`,
-                        name,
-                      ]}
-                    />
-                  </PieChart>
-                </ResponsiveContainer>
-              </div>
-              <div className="flex justify-center gap-6 mt-4">
-                <div className="flex items-center gap-2">
-                  <span className="w-4 h-4 rounded-full bg-green-600"></span>
-                  <span className="text-sm font-medium">Commercial</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="w-4 h-4 rounded-full bg-red-600"></span>
-                  <span className="text-sm font-medium">Low Commercial</span>
-                </div>
-              </div>
-            </div>
-
             {/* Quality Stats Cards */}
             <div className="space-y-4">
+              <h3 className="text-xl font-bold text-slate-900">QUALITY BREAKDOWN</h3>
               <div className="bg-green-50 p-6 rounded-sm border-l-4 border-green-600">
                 <div className="flex items-center justify-between">
                   <div>
@@ -224,11 +159,10 @@ const DailySummary = () => {
                       Commercial
                     </p>
                     <p className="text-4xl font-bold text-green-900 mt-1">
-                      {summary?.quality_breakup?.commercial?.count || 0}
+                      {commercialCount}
                     </p>
                     <p className="text-green-700">
-                      {summary?.quality_breakup?.commercial?.sqft?.toFixed(1) || 0}{" "}
-                      sq.ft
+                      {commercialSqft.toFixed(1)} sq.ft
                     </p>
                   </div>
                   <div className="w-4 h-24 bg-green-600 rounded-sm"></div>
@@ -241,51 +175,40 @@ const DailySummary = () => {
                       Low Commercial
                     </p>
                     <p className="text-4xl font-bold text-red-900 mt-1">
-                      {summary?.quality_breakup?.low_commercial?.count || 0}
+                      {lowCommercialCount}
                     </p>
                     <p className="text-red-700">
-                      {summary?.quality_breakup?.low_commercial?.sqft?.toFixed(1) ||
-                        0}{" "}
-                      sq.ft
+                      {lowCommercialSqft.toFixed(1)} sq.ft
                     </p>
                   </div>
                   <div className="w-4 h-24 bg-red-600 rounded-sm"></div>
                 </div>
               </div>
             </div>
+
+            {/* Vehicle-wise Breakdown */}
+            {vehicleList.length > 0 && (
+              <div className="bg-white p-6 rounded-sm shadow-sm">
+                <h3 className="text-xl font-bold text-slate-900 mb-4">
+                  VEHICLE-WISE
+                </h3>
+                <div className="space-y-3">
+                  {vehicleList.map((v, idx) => (
+                    <div key={idx} className="flex justify-between items-center p-3 bg-slate-50 rounded-sm">
+                      <span className="font-mono font-bold">{v.vehicle}</span>
+                      <div className="text-right">
+                        <span className="text-lg font-bold">{v.count} slabs</span>
+                        <span className="text-slate-500 ml-2">({v.sqft?.toFixed(1)} sqft)</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
-          {/* Vehicle-wise Breakdown */}
-          {summary?.vehicle_wise?.length > 0 && (
-            <div className="bg-white p-6 rounded-sm shadow-sm mb-6">
-              <h3 className="text-xl font-bold text-slate-900 mb-4">
-                VEHICLE-WISE BREAKDOWN
-              </h3>
-              <div className="h-[300px]">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={summary.vehicle_wise}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                    <XAxis
-                      dataKey="vehicle"
-                      tick={{ fontSize: 12, fontFamily: "JetBrains Mono" }}
-                    />
-                    <YAxis />
-                    <Tooltip
-                      formatter={(value, name) => [
-                        name === "count" ? `${value} slabs` : `${value} sq.ft`,
-                        name === "count" ? "Slabs" : "Area",
-                      ]}
-                    />
-                    <Bar dataKey="count" fill="#0F172A" name="count" />
-                    <Bar dataKey="sqft" fill="#F59E0B" name="sqft" />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            </div>
-          )}
-
           {/* Party-wise Breakdown */}
-          {summary?.party_wise?.length > 0 && (
+          {partyList.length > 0 && (
             <div className="bg-white p-6 rounded-sm shadow-sm mb-6">
               <h3 className="text-xl font-bold text-slate-900 mb-4">
                 PARTY-WISE BREAKDOWN
@@ -300,8 +223,8 @@ const DailySummary = () => {
                     </tr>
                   </thead>
                   <tbody>
-                    {summary.party_wise.map((party) => (
-                      <tr key={party.party}>
+                    {partyList.map((party, idx) => (
+                      <tr key={idx}>
                         <td className="font-medium">{party.party}</td>
                         <td className="text-right font-bold">{party.count}</td>
                         <td className="text-right">
@@ -329,7 +252,7 @@ const DailySummary = () => {
                     scan):
                   </p>
                   <div className="mt-4 space-y-2">
-                    {summary.exceptions?.map((exc, idx) => (
+                    {exceptionList.map((exc, idx) => (
                       <div
                         key={idx}
                         className="flex items-center gap-3 bg-amber-100 p-3 rounded-sm"
