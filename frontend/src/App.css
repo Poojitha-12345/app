@@ -76,7 +76,8 @@
 }
 
 .summary-value {
-    @apply text-4xl font-bold font-heading;
+    @apply text-4xl font-bold;
+    font-family: 'Chivo', sans-serif;
 }
 
 .summary-label {
